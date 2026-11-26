@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "zoom-g3n": {
+      "command": "<path-to>/zoom-g3n-mcp/.venv/Scripts/python.exe",
+      "args": ["<path-to>/zoom-g3n-mcp/server.py"]
+    }
+  }
+}

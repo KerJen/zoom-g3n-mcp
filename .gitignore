@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backups/
+logs/
+# Effect catalog is generated locally from Zoom Guitar Lab's files; do not publish it
+data/*.json
+song1_chunks/
+*.mp3
+*.wav
+.mcp.json
+.claude/
