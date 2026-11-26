@@ -1,0 +1,5 @@
+# Extra packages for the tone-matching tools in tools/dev/ (not needed by the MCP server)
+-r requirements.txt
+numpy>=1.26
+soundfile>=0.12
+sounddevice>=0.4

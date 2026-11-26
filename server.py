@@ -220,7 +220,7 @@ def set_effect_enabled(slot: int, enabled: bool) -> dict:
 
 @mcp.tool()
 def set_effect(slot: int, effect: str, params: dict[str, int] | None = None, enabled: bool | None = None) -> dict:
-    """Change the effect type in a slot (0-based) of the CURRENT patch. effect: catalog name (case-insensitive exact, else unique substring) or type_id like '0x06000150'. Optional params {name_or_index: raw value} are applied after the change (validated 0..max first); optional enabled sets on/off. Amps/cabs may occupy two slots (second shows as linked) - check the result. Verified by read-back. AUTO SAVE may persist the change."""
+    """Change the effect type in a slot (0-based) of the CURRENT patch. effect: catalog name (case-insensitive exact, else unique substring) or type_id like '0x06000150'. Optional params {name_or_index: raw value} are applied after the change (validated 0..max first); optional enabled sets on/off. Amps/cabs may occupy two slots (second shows as linked) - check the result. The catalog lists every effect Guitar Lab offers for the G3n, but the pedal stores only part of them: an effect that is not installed reads back with all parameters at 0 and is reported as an error. Verified by read-back. AUTO SAVE may persist the change."""
     def f(dev):
         e = cat.find_effect(effect)
         p = dev.read_current()
@@ -241,6 +241,12 @@ def set_effect(slot: int, effect: str, params: dict[str, int] | None = None, ena
         got = after.slots[k]
         if got.effect_id != e.type_id:
             raise VerifyError(f"Read-back mismatch: slot {k} has {cat.slot_effect_name(got)}, expected {e.name}.")
+        n_p = len(e.params)
+        if n_p and all(v == 0 for v in got.params[:n_p]) and any(p["default"] for p in e.params):
+            raise VerifyError(
+                f"{e.name} reads back with every parameter at 0: it is most likely not installed on the pedal "
+                "(the G3n holds only part of the catalog). Install it with Zoom Guitar Lab or choose another "
+                f"effect. Slot {k} now holds this silent effect; set another effect there.")
         for i, v in todo:
             if got.params[i] != v:
                 raise VerifyError(f"Read-back mismatch: {e.name}.{e.params[i]['name']} is {got.params[i]}, expected {v}.")

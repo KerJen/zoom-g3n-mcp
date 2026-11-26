@@ -128,6 +128,33 @@ reopens it once and retries.
 * **Timeouts:** reconnect the cable, power-cycle the pedal, and retry. `list_patches` and `backup_all` read 150 patches
   and take several seconds.
 
+## Matching a reference tone (re-amping)
+
+Describing a tone in words is unreliable, so the `tools/dev/` scripts let Claude *hear* the pedal: a dry recording of
+your playing is sent through the pedal, the result is recorded and compared with a reference guitar in numbers, and
+the patch is tuned until the numbers converge. You record yourself once; after that everything runs from the chat.
+
+1. **Dry take.** Plug the guitar straight into your audio interface (Hi-Z on) and record 20–30 s of the riff
+   (e.g. with `ffmpeg -f dshow -i audio="<input>" di.wav` on Windows). Keep peaks around −6 dBFS: a clipped dry take
+   adds fizz of its own.
+2. **Wiring.** Interface output → pedal INPUT, pedal OUTPUT → interface input (turn the interface output down).
+3. **Reference.** Any track you own; isolate its guitar with a source-separation model such as
+   [Demucs](https://github.com/facebookresearch/demucs) (`htdemucs_6s` has a guitar stem).
+4. **Measure and tune.**
+   ```bash
+   pip install -r requirements-tone.txt
+   python tools/dev/reamp.py di.wav wet.wav --gain 0                     # check the level
+   python tools/dev/tone_metrics.py wet.wav                              # band profile, fizz, mud, attack, noise
+   python tools/dev/tone_match.py --di di.wav --ref guitar_stem.wav --ref-start 43 --ref-end 58
+   python tools/dev/amp_shootout.py --ref guitar_stem.wav --ref-start 43 --ref-end 58
+   ```
+   `tone_match.py` changes one knob at a time in the edit buffer, re-amps a 10 s window and keeps the value closest to
+   the reference (custom search spaces via `--space steps.json`); nothing is stored to memory.
+
+Lessons from tuning a high-gain patch this way: set gates to detect the **guitar input** (ZNR/NoiseGate `DETCT`), not
+the effect input — otherwise the gate never closes behind a high-gain amp; and expect the G3n's own noise floor to
+become audible under sustained notes at high gain with a boost in front.
+
 ## Project layout
 
 ```

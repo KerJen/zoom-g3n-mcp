@@ -11,3 +11,7 @@ song1_chunks/
 *.wav
 .mcp.json
 .claude/
+
+# local recordings, comparison clips and tone-matching logs
+recordings/
+compare/
